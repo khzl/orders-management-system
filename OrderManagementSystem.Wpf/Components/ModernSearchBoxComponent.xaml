@@ -4,23 +4,82 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:OrderManagementSystem.Wpf.Components"
+             xmlns:converters="clr-namespace:OrderManagementSystem.Wpf.Converters"
              mc:Ignorable="d" 
              x:Name="SearchBoxRoot">
 
+    <UserControl.Resources>
+        <converters:StringToVisibilityConverter x:Key="StringToVisibilityConverter"/>
+    </UserControl.Resources>
+
     <Grid>
-        
-        <TextBox Style="{StaticResource ModernTextBoxStyle}"
-                 Tag="{Binding Placeholder, ElementName=SearchBoxRoot}"
-                 Text="{Binding SearchText, ElementName=SearchBoxRoot, UpdateSourceTrigger=PropertyChanged}"
-                 Padding="10,0,35,0"/>
+
+        <TextBox
+            x:Name="PART_TextBox"
+            Style="{DynamicResource ModernTextBoxStyle}"
+            Text="{Binding SearchText,
+            ElementName=SearchBoxRoot,
+            Mode=TwoWay,
+            UpdateSourceTrigger=PropertyChanged}"
+            Padding="34,0,36,0"
+            VerticalContentAlignment="Stretch">
+
+            <TextBox.InputBindings>
+                <!-- Enter key fires the optional SearchCommand DP -->
+                <KeyBinding Key="Enter"
+                            Command="{Binding SearchCommand,
+                                ElementName=SearchBoxRoot}"/>
+            </TextBox.InputBindings>
+
+        </TextBox>
 
         <TextBlock Text="🔍"
                    VerticalAlignment="Center"
-                   HorizontalAlignment="Right"
-                   Margin="0,0,12,0"
+                   HorizontalAlignment="Left"
+                   Margin="12,0,0,0"
+                   FontSize="13"
                    IsHitTestVisible="False"
-                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+
+        
+        <TextBlock Text="{Binding Placeholder, ElementName=SearchBoxRoot}"
+                   VerticalAlignment="Center"
+                   HorizontalAlignment="Left"
+                   Margin="34,0,0,0"
+                   IsHitTestVisible="False">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" 
+                            Value="{DynamicResource TextMutedBrush}"/>
+                    <!-- Hidden by default; shown only when the TextBox is empty -->
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Text, ElementName=PART_TextBox}"
+                                     Value="">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <Button Command="{Binding ClearCommand, ElementName=SearchBoxRoot}"
+                Visibility="{Binding Text,
+                    ElementName=PART_TextBox,
+                    Converter={StaticResource StringToVisibilityConverter}}"
+                Style="{DynamicResource BackButtonStyle}"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Margin="0,0,10,0"
+                Width="20" Height="20"
+                ToolTip="Clear search">
+            <TextBlock Text="✕"
+                       FontSize="11"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource TextMutedBrush}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+        </Button>
         
     </Grid>
-    
 </UserControl>

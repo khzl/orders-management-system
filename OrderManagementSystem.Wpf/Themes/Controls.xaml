@@ -21,7 +21,10 @@
 
                         <StackPanel Orientation="Horizontal" Margin="15,0">
 
-                            <TextBlock x:Name="icon" Text="⊞" FontSize="18" VerticalAlignment="Center" 
+                            <TextBlock x:Name="icon" 
+                                       Text="{TemplateBinding Tag}" 
+                                       FontSize="18"
+                                       VerticalAlignment="Center" 
                                Foreground="{DynamicResource TextSecondaryBrush}"/>
 
                             <ContentPresenter Margin="15,0,0,0" VerticalAlignment="Center"/>
@@ -197,7 +200,7 @@
                                     Value="{DynamicResource PrimaryBrush}"/>
                         </Trigger>
 
-
+                        <!-- Active page: primary color -->
                         <DataTrigger Binding="{Binding IsActive}" Value="True">
                             <Setter TargetName="pageBorder" Property="Background"
                                     Value="{DynamicResource PrimaryBrush}"/>
@@ -206,7 +209,19 @@
                             <Setter Property="Foreground"
                                     Value="{DynamicResource TextOnPrimaryBrush}"/>
                         </DataTrigger>
-
+                        
+                        <!-- Ellipsis transparent chrome muted text full opacity -->
+                        <DataTrigger Binding="{Binding Isellipsis}" Value="True">
+                            <Setter TargetName="pageBorder" Property="Background"
+                                    Value="Transparent"/>
+                            <Setter TargetName="pageBorder" Property="BorderBrush"
+                                    Value="Transparent"/>
+                            <Setter TargetName="pageBorder" Property="Opacity"
+                                    Value="1"/>
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource TextMutedBrush}"/>
+                        </DataTrigger>
+                        
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="pageBorder" Property="Opacity" Value="0.5"/>
                         </Trigger>

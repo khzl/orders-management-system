@@ -7,21 +7,42 @@ using System.Windows.Data;
 
 namespace OrderManagementSystem.Wpf.Converters
 {
-    // هذا الكلاس يحول القيمة (O) الى visible و اي قيمة ثانية الى Collapsed 
-    public class ZeroToVisibilityConverter : IValueConverter
+    // ── ZeroToVisibilityConverter ─────────────────────────────────────────────
+
+    /// <summary>
+    /// Shows the element when the bound count is exactly zero (empty-state pattern).
+    ///   0     → Visible   (show empty-state placeholder)
+    ///   &gt;0 → Collapsed (hide when there is content)
+    /// <para>
+    ///   <b>Note:</b> functionally equivalent to
+    ///   <see cref="NumericToVisibilityConverter"/> with
+    ///   <c>ConverterParameter="Empty"</c>. Both exist in this codebase for
+    ///   readability — the explicit name makes the intent clearer at the binding site.
+    /// </para>
+    /// </summary>
+    [ValueConversion(typeof(int), typeof(Visibility))]
+    public sealed class ZeroToVisibilityConverter : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            // إذا كان العدد 0، نرجع Visible حتى تظهر رسالة "لا يوجد عملاء"
-            if (value is int count && count == 0)
-                return Visibility.Visible;
+            // FIX: only handled int. Added long/double/float.
+            // FIX: null treated as 0 (empty state) — consistent with NumericToVisibilityConverter.
+            double count = value switch
+            {
+                int i => i,
+                long l => l,
+                double d => d,
+                float f => f,
+                null => 0,
+                _ => -1
+            };
 
-            return Visibility.Collapsed;
+            if (count < 0) return DependencyProperty.UnsetValue;
+
+            return count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            throw new NotImplementedException();
-        }
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => Binding.DoNothing;
     }
 }

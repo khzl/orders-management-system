@@ -4,74 +4,87 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:OrderManagementSystem.Wpf.Components"
+             xmlns:converters="clr-namespace:OrderManagementSystem.Wpf.Converters"
              x:Name="Root"
-             mc:Ignorable="d" 
-             Background="{StaticResource BackgroundBrush}">
+             mc:Ignorable="d">
 
-    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="10">
-        <Button 
-                Content="&lt;"
+    <UserControl.Resources>
+        <converters:InverseBoolConverter x:Key="InverseBoolConverter"/>
+    </UserControl.Resources>
+
+    <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+        <!-- Button Row -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            
+            <Button 
+                Content="‹"
                 Command="{Binding PrevCommand, ElementName=Root}"
-                Style="{StaticResource OutlineButtonStyle}" 
-                Width="60" Height="60"
-                FontSize="18" FontWeight="Bold"/>
+                Style="{DynamicResource OutlineButtonStyle}"
+                Width="38" Height="38"
+                FontSize="18" FontWeight="Bold"
+                ToolTip="Previous Page"/>
 
-        <ItemsControl ItemsSource="{Binding VisiblePages, ElementName=Root}"
-                      Margin="8,0">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal"/>
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Button Content="{Binding DisplayText}"
+            <ItemsControl ItemsSource="{Binding VisiblePages, ElementName=Root}"
+                      Margin="6,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button 
+                            Content="{Binding DisplayText}"
                             Command="{Binding SelectPageCommand, ElementName=Root}"
                             CommandParameter="{Binding}"
-                            Width="60"
-                            Height="60"
-                            Margin="4,0"
-                            FontSize="16"
-                            FontWeight="SemiBold">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource PageNumberButtonStyle}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                        <Setter Property="Background" Value="#FF007ACC"/>
-                                        <Setter Property="Foreground" Value="White"/>
-                                    </DataTrigger>
+                            IsEnabled="{Binding IsEllipsis,
+                            Converter={StaticResource InverseBoolConverter}}"
+                            Style="{DynamicResource PageNumberButtonStyle}"
+                            Width="38"
+                            Height="38"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Margin="3,0"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
 
-                                    <DataTrigger Binding="{Binding IsEllipsis}" Value="True">
-                                        <Setter Property="Background" Value="Transparent"/>
-                                        <Setter Property="BorderBrush" Value="Transparent"/>
-                                        <Setter Property="Foreground" Value="Gray"/>
-                                        <Setter Property="IsEnabled" Value="False"/>
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="Button">
-                                                    <TextBlock Text="..."
-                                                               VerticalAlignment="Center"
-                                                               HorizontalAlignment="Center"
-                                                               FontSize="18"
-                                                               FontWeight="Bold"/>
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-
-        <Button 
-                Content="&gt;"
+            <Button 
+                Content="›"
                 Command="{Binding NextCommand, ElementName=Root}"
-                Style="{StaticResource OutlineButtonStyle}" 
-                Width="60" Height="60"
-                FontSize="18" FontWeight="Bold"/>
+                Style="{DynamicResource OutlineButtonStyle}" 
+                Width="38" Height="38"
+                FontSize="18" FontWeight="Bold"
+                ToolTip="Next Page"/>
 
+        </StackPanel>
+        
+        <!-- Page Info Label -->
+        <TextBlock HorizontalAlignment="Center"
+                   Margin="0,8,0,0"
+                   Foreground="{DynamicResource TextMutedBrush}">
+            
+            <TextBlock.Text>
+                <MultiBinding StringFormat="Page {0} of {1}">
+                    <Binding Path="CurrentPage" ElementName="Root"/>
+                    <Binding Path="TotalPages"  ElementName="Root"/>
+                </MultiBinding>
+            </TextBlock.Text>
+
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource TextSmall}">
+                    <Setter Property="Visibility" Value="Visible"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding TotalPages, ElementName=Root}" 
+                                     Value="1">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+
+        </TextBlock>
+        
     </StackPanel>
+    
 </UserControl>

@@ -22,26 +22,40 @@ namespace OrderManagementSystem.Wpf.Components
     public partial class PaginationComponent : UserControl
     {
         // Helper Class To Represent Each Page Number In UI
-        public class PageItem
+        // PageItem Model 
+        public sealed class PageItem
         {
-            public string? DisplayText { get; set; }
+            public string DisplayText { get; set; } = string.Empty;
             public int Number { get; set; }
             public bool IsActive { get; set; }
             public bool IsEllipsis { get; set; }
         }
 
         // Group Number will be Showed In UI , For Example: 1,2,3,4,5
+        // ------------------ Observable Collection For ItemControl ----------------
         public ObservableCollection<PageItem> VisiblePages { get; } = new(); // ReadOnly Collection To Bind With UI
 
         // 1. خاصية الصفحة الحالية - تدعم الربط ثنائي الاتجاه افتراضياً لتبادل التحديثات
+        // ------------------------- Dependency Properties ---------------------------
         public static readonly DependencyProperty CurrentPageProperty =
-           DependencyProperty.Register(nameof(CurrentPage), typeof(int), typeof(PaginationComponent),
-           new FrameworkPropertyMetadata(1, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnPageDataChanged));
+           DependencyProperty.Register(
+               nameof(CurrentPage),
+               typeof(int), 
+               typeof(PaginationComponent),
+           new FrameworkPropertyMetadata(
+               defaultValue: 1,
+               flags: FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+               propertyChangedCallback: OnPageDataChanged));
 
         // 2. خاصية إجمالي الصفحات
         public static readonly DependencyProperty TotalPagesProperty =
-           DependencyProperty.Register(nameof(TotalPages), typeof(int), typeof(PaginationComponent),
-           new PropertyMetadata(1, OnPageDataChanged));
+           DependencyProperty.Register(
+               nameof(TotalPages),
+               typeof(int),
+               typeof(PaginationComponent),
+           new PropertyMetadata(
+               defaultValue: 1,
+               propertyChangedCallback: OnPageDataChanged));
 
 
         public int CurrentPage
@@ -58,170 +72,130 @@ namespace OrderManagementSystem.Wpf.Components
 
         // Internal Commands to Binding in XAML
         // ReadOnly Properties 
+        // -------------- Commands -------------------------
         public ICommand? PrevCommand { get; }
         public ICommand? NextCommand { get; }
         public ICommand? SelectPageCommand { get; }
 
+        // ------------ Constructor -------------------
         public PaginationComponent()
         {
             // initialize Commands with Conditional Enables them
             // 1. نجهز الأوامر أولاً في الذاكرة قبل أن تقرأها الواجهة
-            PrevCommand = new RelayCommand(_ => MovePrev(), _ => CurrentPage > 1);
+            PrevCommand = new RelayCommand(
+                _ => CurrentPage--,
+                _ => CurrentPage > 1);
 
-            NextCommand = new RelayCommand(_ => MoveNext(), _ => CurrentPage < TotalPages);
+            NextCommand = new RelayCommand(
+                _ => CurrentPage++,
+                _ => CurrentPage < TotalPages);
 
-            SelectPageCommand = new RelayCommand(parameter => ChoosePage(parameter));
+
+            SelectPageCommand = new RelayCommand(
+                parameter => SelectPage(parameter),
+                parameter => parameter is PageItem {  IsEllipsis: false });
 
             // 2. الآن نقوم ببناء الواجهة والـ Binding ليلتقط الأوامر الجاهزة فوراً
             InitializeComponent();
 
-            this.Loaded += (s,e) => UpdateVisiblePages(); // تحديث الأرقام عند إنشاء المكون
+            this.Loaded += (_ , _) => UpdateVisiblePages(); // تحديث الأرقام عند إنشاء المكون
         }
 
 
         // استدعاء التحديث فور تغير الصفحة الحالية أو الإجمالي
-        private static void OnPageDataChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void OnPageDataChanged(
+            DependencyObject d,
+            DependencyPropertyChangedEventArgs e)
         {
-            if (d is PaginationComponent control)
+            if (d is not PaginationComponent control)
+                return;
+
+            // callback complete the update with the vaild value.
+            if (control.TotalPages > 0 && control.CurrentPage > control.TotalPages)
             {
-                control.UpdateVisiblePages();
-                // إجبار WPF على إعادة فحص شروط التفعيل (CanExecute) للأزرار فوراً
-                CommandManager.InvalidateRequerySuggested();
+                control.CurrentPage = control.TotalPages;
+                return;
             }
+
+            control.UpdateVisiblePages();
+            CommandManager.InvalidateRequerySuggested();
         }
 
-        // Logic Navigation Methods For Arrows Buttons
-        private void MovePrev() => CurrentPage--;
-
-        private void MoveNext() => CurrentPage++;
-
-        private void ChoosePage(object? parameter)
+        // ------------ Navigation --------------------------------
+        private void SelectPage(object? parameter)
         {
-            if (parameter is PageItem page && !page.IsEllipsis && page.Number != CurrentPage)
+            if (parameter is PageItem { IsEllipsis: false } page && 
+                page.Number != CurrentPage)
             {
                 CurrentPage = page.Number;
             }
         }
 
         // توليد الصفحات ديناميكيا بحسب موضع الصفحة الحالية
+        // ------------------ Page List Generation ---------------------------
         private void UpdateVisiblePages()
         {
             VisiblePages.Clear();
 
-            if (TotalPages <= 0)
+            if (TotalPages <= 0 || CurrentPage <= 0) 
                 return;
 
-            // الحالة الاولى : اذا كان الاجمالي الصفحات 5 صفحات او اقل تظهر الارقام متتالية طبيعيا 
-            if (TotalPages <= 5)
+            // Case 1: 7 pages or fewer — show all numbers sequentially
+            if (TotalPages <= 7)
             {
-                for (int index = 1; index <= TotalPages; index++)
-                {
-                    VisiblePages.Add(new PageItem
-                    {
-                        DisplayText = index.ToString(),
-                        Number = index,
-                        IsActive = (index == CurrentPage),
-                        IsEllipsis = false
-                    });
-                }
+                for (int i = 1; i <= TotalPages; i++)
+                    VisiblePages.Add(MakePage(i));
+                return;
             }
-            // الحالة الثانية اذا كان اجمالي الصفحات اكبر من 5 (تطبيق لوجك النقاط المتقدم
-            else
+
+            // Case 2: near the start → 1 2 3 4 5 … N
+            if (CurrentPage <= 4)
             {
-                if (CurrentPage <= 3)
-                {
-                    // الموضع في البداية : يعرض (1,2,3,4,5,...,الصفحة الاخيرة
-                    for (int index = 1; index <= 4; index++)
-                    {
-                        VisiblePages.Add(new PageItem
-                        {
-                            DisplayText = index.ToString(),
-                            Number = index,
-                            IsActive = (index == CurrentPage)
-                        });
-                    }
-                    VisiblePages.Add(new PageItem
-                    {
-                        DisplayText = "...",
-                        Number = 0,
-                        IsEllipsis = true
-                    });
-                    VisiblePages.Add(new PageItem
-                    {
-                        DisplayText = TotalPages.ToString(),
-                        Number = TotalPages
-                    });
-                }
-                else if (CurrentPage >= TotalPages - 2)
-                {
-                    // الموضع في النهاية: يعرض (1، ...، إجمالي-3، إجمالي-2، إجمالي-1، إجمالي)
-                    VisiblePages.Add(new PageItem
-                    {
-                        DisplayText = "1",
-                        Number = 1
-                    });
-                    VisiblePages.Add(new PageItem
-                    {
-                        DisplayText = "...",
-                        Number = 0,
-                        IsEllipsis = true
-                    });
-                    for (int index = TotalPages - 3; index <= TotalPages; index++)
-                    {
-                        VisiblePages.Add(new PageItem
-                        {
-                            DisplayText = index.ToString(),
-                            Number = index,
-                            IsActive = (index == CurrentPage)
-                        });
-                    }
-                }
-                else
-                {
-                    // الموضع في المنتصف: يعرض (1، ...، الحالي-1، الحالي (نشط)، الحالي+1، ...، الصفحة الأخيرة)
-                    VisiblePages.Add(new PageItem
-                    {
-                        DisplayText = "1",
-                        Number = 1
-                    });
-                    VisiblePages.Add(new PageItem
-                    {
-                        DisplayText = "...",
-                        Number = 0,
-                        IsEllipsis = true
-                    });
-
-                    VisiblePages.Add(new PageItem
-                    {
-                        DisplayText = (CurrentPage - 1).ToString(),
-                        Number = CurrentPage - 1
-                    });
-                    VisiblePages.Add(new PageItem
-                    {
-                        DisplayText = CurrentPage.ToString(),
-                        Number = CurrentPage,
-                        IsActive = true
-                    });
-                    VisiblePages.Add(new PageItem
-                    {
-                        DisplayText = (CurrentPage + 1).ToString(),
-                        Number = CurrentPage + 1
-                    });
-
-                    VisiblePages.Add(new PageItem
-                    {
-                        DisplayText = "...",
-                        Number = 0,
-                        IsEllipsis = true
-                    });
-                    VisiblePages.Add(new PageItem
-                    {
-                        DisplayText = TotalPages.ToString(),
-                        Number = TotalPages
-                    });
-                }
+                for (int i = 1; i <= 5; i++)
+                    VisiblePages.Add(MakePage(i));
+                VisiblePages.Add(MakeEllipsis());
+                VisiblePages.Add(MakePage(TotalPages));
+                return;
             }
+
+            // Case 3: near the end → 1 … N-4 N-3 N-2 N-1 N
+            if (CurrentPage >= TotalPages - 3)
+            {
+                VisiblePages.Add(MakePage(1));
+                VisiblePages.Add(MakeEllipsis());
+                for (int i = TotalPages - 4; i <= TotalPages; i++)
+                    VisiblePages.Add(MakePage(i));
+                return;
+            }
+
+            // Case 4: middle → 1 … Cur-1 Cur Cur+1 … N
+            VisiblePages.Add(MakePage(1));
+            VisiblePages.Add(MakeEllipsis());
+            VisiblePages.Add(MakePage(CurrentPage - 1));
+            VisiblePages.Add(MakePage(CurrentPage));
+            VisiblePages.Add(MakePage(CurrentPage + 1));
+            VisiblePages.Add(MakeEllipsis());
+            VisiblePages.Add(MakePage(TotalPages));
         }
+
+
+        // --------------- Helpers --------------------------------
+
+        private PageItem MakePage(int number) => new()
+        {
+            DisplayText = number.ToString(),
+            Number = number,
+            IsActive = number == CurrentPage,
+            IsEllipsis = false
+        };
+
+        private static PageItem MakeEllipsis() => new()
+        {
+            DisplayText = "...",
+            Number = 0,
+            IsActive = false,
+            IsEllipsis = true
+        };
 
     }
 }

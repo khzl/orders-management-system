@@ -4,38 +4,18 @@ using System.Text;
 
 namespace OrderManagementSystem.Wpf.Helper.Event
 {
-    public class CustomerEvents
+    // Marker Interface for Customer Events 
+    public interface IAppEvent { }
+
+    // Event Container 
+    public static class CustomerEvents
     {
-        public class CustomerCreatedEvent
-        {
-            // Property
-            public int CustomerId { get; init; }
+        public sealed record CustomerCreatedEvent(int CustomerId) : IAppEvent;
 
-            // Constructor 
-            public CustomerCreatedEvent(int customerId) => CustomerId = customerId;
-        }
+        public sealed record CustomerUpdatedEvent(int CustomerId) : IAppEvent;
 
-        public class CustomerUpdatedEvent
-        {
-            // Property
-            public int CustomerId { get; init; }
+        public sealed record CustomerDeletedEvent(int CustomerId) : IAppEvent;
 
-            // Constructor 
-            public CustomerUpdatedEvent(int customerId) => CustomerId = customerId;
-        }
-
-        public class CustomerDeletedEvent
-        {
-            // Property
-            public int CustomerId { get; init; }
-
-            // Constructor
-            public CustomerDeletedEvent(int customerId) => CustomerId = customerId;
-        }
-
-        public class CustomerDeletedAllEvent
-        {
-
-        }
+        public sealed record CustomerDeletedAllEvent : IAppEvent;
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -18,27 +19,83 @@ namespace OrderManagementSystem.Wpf.Components
     /// </summary>
     public partial class SidebarComponent : UserControl
     {
-        // Add Dependency Properties
+        // ----------- Add Dependency Properties ----------------------------
 
-        public static readonly DependencyProperty DashboardCommandProperty =
-        DependencyProperty.Register(nameof(DashboardCommand), typeof(ICommand), typeof(SidebarComponent));
+        public static readonly DependencyProperty DashboardCommandProperty 
+            =
+        
+            DependencyProperty.Register(
+                nameof(DashboardCommand),
+                typeof(ICommand),
+                typeof(SidebarComponent),
+                new PropertyMetadata(null));
 
-        public static readonly DependencyProperty CustomersCommandProperty =
-            DependencyProperty.Register(nameof(CustomersCommand), typeof(ICommand), typeof(SidebarComponent));
+        public static readonly DependencyProperty CustomersCommandProperty 
+            =
+            
+            DependencyProperty.Register(
+                nameof(CustomersCommand),
+                typeof(ICommand),
+                typeof(SidebarComponent),
+                new PropertyMetadata(null));
 
-        public static readonly DependencyProperty OrdersCommandProperty =
-            DependencyProperty.Register(nameof(OrdersCommand), typeof(ICommand), typeof(SidebarComponent));
+        public static readonly DependencyProperty OrdersCommandProperty 
+            =
+            
+            DependencyProperty.Register(
+                nameof(OrdersCommand),
+                typeof(ICommand),
+                typeof(SidebarComponent),
+                new PropertyMetadata(null));
 
-        public static readonly DependencyProperty ProductsCommandProperty =
-            DependencyProperty.Register(nameof(ProductsCommand), typeof(ICommand), typeof(SidebarComponent));
+        public static readonly DependencyProperty ProductsCommandProperty 
+            =
+            
+            DependencyProperty.Register(
+                nameof(ProductsCommand),
+                typeof(ICommand),
+                typeof(SidebarComponent),
+                new PropertyMetadata(null));
 
-        public static readonly DependencyProperty ReportsCommandProperty =
-            DependencyProperty.Register(nameof(ReportsCommand), typeof(ICommand), typeof(SidebarComponent));
+        public static readonly DependencyProperty ReportsCommandProperty 
+            =
+            
+            DependencyProperty.Register(
+                nameof(ReportsCommand),
+                typeof(ICommand),
+                typeof(SidebarComponent),
+                new PropertyMetadata(null));
 
-        public static readonly DependencyProperty SettingsCommandProperty =
-            DependencyProperty.Register(nameof(SettingsCommand), typeof(ICommand), typeof(SidebarComponent));
+        public static readonly DependencyProperty SettingsCommandProperty 
+            =
+            
+            DependencyProperty.Register(
+                nameof(SettingsCommand),
+                typeof(ICommand),
+                typeof(SidebarComponent),
+                new PropertyMetadata(null));
 
-        // Add Commands
+        public static readonly DependencyProperty LogoutCommandProperty
+            =
+
+            DependencyProperty.Register(
+                nameof(LogoutCommand),
+                typeof(ICommand),
+                typeof(SidebarComponent),
+                new PropertyMetadata(null));
+
+        // --------------------- SelectedPage DP ---------------------------
+        public static readonly DependencyProperty SelectedPageProperty
+            =
+
+            DependencyProperty.Register(
+                nameof(SelectedPage),
+                typeof(string),
+                typeof(SidebarComponent),
+                new PropertyMetadata(string.Empty));
+
+
+        // --------------------- CLR wrappers -----------------------------------
         public ICommand DashboardCommand
         {
             get => (ICommand)GetValue(DashboardCommandProperty);
@@ -69,8 +126,48 @@ namespace OrderManagementSystem.Wpf.Components
             get => (ICommand)GetValue(SettingsCommandProperty);
             set => SetValue(SettingsCommandProperty, value);
         }
+        public ICommand LogoutCommand
+        {
+            get => (ICommand)GetValue(LogoutCommandProperty);
+            set => SetValue(LogoutCommandProperty, value);
+        }
+        public string SelectedPage
+        {
+            get => (string)GetValue(SelectedPageProperty);
+            set => SetValue(SelectedPageProperty, value);
+        }
+
+        // ------------- Constructor -----------------------------
 
         public SidebarComponent() => InitializeComponent();
-        
+
+        // ------------------------------------------------------------
+        [ValueConversion(typeof(string), typeof(bool))]
+        public sealed class StringEqualConverter : IValueConverter
+        {
+            public object Convert(
+                object? value, 
+                Type targetType, 
+                object? parameter,
+                CultureInfo culture)
+            {
+                if (value is string page && parameter is string target)
+                    return string.Equals(
+                        page,
+                        target,
+                        StringComparison.OrdinalIgnoreCase);
+
+                return DependencyProperty.UnsetValue;
+            }
+
+            // One-way only — write-back is not needed; Command handles navigation.
+            public object ConvertBack(
+                object? value,
+                Type targetType,
+                object? parameter,
+                CultureInfo culture)
+                => Binding.DoNothing;
+        }
+
     }
 }

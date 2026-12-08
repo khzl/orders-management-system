@@ -8,6 +8,7 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <!-- Themes -->
                 <ResourceDictionary Source="/Themes/Colors.xaml"/>
                 <ResourceDictionary Source="/Themes/Buttons.xaml"/>
                 <ResourceDictionary Source="/Themes/Controls.xaml"/>
@@ -18,6 +19,11 @@
                 <ResourceDictionary Source="/Themes/TextBoxes.xaml"/>
                 <ResourceDictionary Source="/Themes/Typography.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- Converters: place converter here (ResourceDictionary can contain objects) -->
+            <!--<converters:ActionToTextConverter x:Key="ActionToTextConverter"/>
+            <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>-->
+            
         </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -161,7 +161,9 @@
             OrdersCommand="{Binding GoToOrdersCommand}"
             ProductsCommand="{Binding GoToProductsCommand}"
             ReportsCommand="{Binding GoToReportsCommand}"
-            SettingsCommand="{Binding GoToSettingsCommand}"/>
+            SettingsCommand="{Binding GoToSettingsCommand}"
+            SelectedPage="{Binding NavigationService.CurrentPageName}"
+            LogoutCommand="{Binding LogoutCommand}"/>
 
         <!-- Main Content Area (Header + Scrollable Content + Footer) -->
         

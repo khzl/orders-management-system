@@ -150,4 +150,11 @@
     <SolidColorBrush x:Key="InfoBorderBrush"        Color="{StaticResource Sky300}"/>
     <SolidColorBrush x:Key="InfoTextBrush"          Color="{StaticResource Sky900}"/>
 
+    <!-- ========== Overlay Styles ================= -->
+    <SolidColorBrush x:Key="OverlayBackgroundBrush" Color="#CCF8FAFC"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#0284C7"/>
+    <SolidColorBrush x:Key="TrackBrush" Color="#E0F2FE"/>
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#E2E8F0"/>
+    <SolidColorBrush x:Key="MessageBrush" Color="#475569"/>
+    
 </ResourceDictionary>

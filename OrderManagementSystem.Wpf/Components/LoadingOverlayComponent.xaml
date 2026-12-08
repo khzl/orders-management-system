@@ -4,31 +4,103 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:OrderManagementSystem.Wpf.Components"
-             mc:Ignorable="d">
-    <Grid Background="White" Opacity="0.8">
-        <StackPanel VerticalAlignment="Center"
-                     HorizontalAlignment="Center">
-            <Ellipse Width="50" Height="50" Stroke="#0284C7" StrokeThickness="4"
-                     StrokeDashArray="3,1" RenderTransformOrigin="0.5,0.5">
-                <Ellipse.RenderTransform>
-                    <RotateTransform x:Name="noFreezeRotate" Angle="0"/>
-                </Ellipse.RenderTransform>
-                <Ellipse.Triggers>
-                    <EventTrigger RoutedEvent="Loaded">
-                        <BeginStoryboard>
-                            <Storyboard>
-                                <DoubleAnimation Storyboard.TargetName="noFreezeRotate"
-                                                 Storyboard.TargetProperty="Angle"
-                                                 From="0" To="360" Duration="0:0:1"
-                                                 RepeatBehavior="Forever"/>
-                            </Storyboard>
-                        </BeginStoryboard>
-                    </EventTrigger>
-                </Ellipse.Triggers>
-            </Ellipse>
-            <TextBlock Text="Loading......" Margin="0,15,0,0"
-                       FontWeight="SemiBold" Foreground="#475569"
-                       HorizontalAlignment="Center"/>
-        </StackPanel>
+             xmlns:converters="clr-namespace:OrderManagementSystem.Wpf.Converters"
+             mc:Ignorable="d"
+             x:Name="OverlayControl"
+             Focusable="False">
+
+    <UserControl.Resources>
+
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <converters:StringToVisibilityConverter x:Key="StringToVisibilityConverter"/>
+
+        <!-- Spinner rotation. Started/stopped from code-behind when the spinner becomes visible/hidden -->
+        <Storyboard x:Key="SpinStoryboard">
+            <DoubleAnimation Storyboard.TargetName="SpinnerRotate"
+                             Storyboard.TargetProperty="Angle"
+                             From="0" To="360" Duration="0:0:0.9"
+                             RepeatBehavior="Forever"/>
+        </Storyboard>
+        
+    </UserControl.Resources>
+    
+    <Grid Background="{StaticResource OverlayBackgroundBrush}"
+          Visibility="{Binding IsLoading, ElementName=OverlayControl,
+          Converter={StaticResource BoolToVisibilityConverter}}"
+          Focusable="False">
+        
+        <!-- Fade in whenever the overlay becomes visible -->
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Style.Triggers>
+                    <Trigger Property="IsVisible" Value="True">
+                        <Trigger.EnterActions>
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                     From="0" To="1" Duration="0:0:0.15"/>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </Trigger.EnterActions>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
+
+        <Border HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                MinWidth="140"
+                Padding="28,24"
+                Background="White"
+                BorderBrush="{StaticResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12">
+
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="4" Direction="270"
+                                  Opacity="0.15" Color="#0F172A"/>
+            </Border.Effect>
+
+            <StackPanel HorizontalAlignment="Center">
+
+                <!-- Spinner : Faint track + rotating rounded arc -->
+                <Grid Width="48" Height="48"
+                      HorizontalAlignment="Center"
+                      RenderTransformOrigin="0.5,0.5"
+                      IsVisibleChanged="OnSpinnerVisibleChanged">
+
+                    <Grid.RenderTransform>
+                        <RotateTransform x:Name="SpinnerRotate" Angle="0"/>
+                    </Grid.RenderTransform>
+                    
+                    <Ellipse Margin="3"
+                             Stroke="{StaticResource TrackBrush}"
+                             StrokeThickness="4"/>
+
+                    <Path Data="M 24,3 A 21,21 0 0 1 45,24"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Top"
+                          Stroke="{StaticResource AccentBrush}"
+                          StrokeThickness="4"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"/>
+
+                </Grid>
+
+                <TextBlock
+                    Text="{Binding Message , ElementName=OverlayControl}"
+                    Visibility="{Binding Message, ElementName=OverlayControl,
+                    Converter={StaticResource StringToVisibilityConverter}}"
+                    Margin="0,16,0,0"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Foreground="{StaticResource MessageBrush}"
+                    HorizontalAlignment="Center"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap"
+                    MaxWidth="260"/>
+                
+            </StackPanel>
+        </Border>
     </Grid>
 </UserControl>

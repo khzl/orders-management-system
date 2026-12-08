@@ -49,5 +49,8 @@ namespace OrderManagementSystem.Wpf.ClientService.Navigation
 
             CurrentViewModel = viewModel;
         }
+
+        public string CurrentPageName => CurrentViewModel?.GetType().Name.Replace
+            ("ViewModel", string.Empty) ?? string.Empty;
     }
 }

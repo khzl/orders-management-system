@@ -7,29 +7,48 @@ using System.Windows.Data;
 
 namespace OrderManagementSystem.Wpf.Converters
 {
-    public class NumericToVisibilityConverter : IValueConverter
+    // ── NumericToVisibilityConverter ──────────────────────────────────────────
+
+    /// <summary>
+    /// Converts a numeric count to <see cref="Visibility"/>.
+    /// <para>
+    ///   Default mode: count &gt; 0 → Visible, count == 0 → Collapsed.
+    ///   Empty mode (ConverterParameter="Empty"): count == 0 → Visible, count &gt; 0 → Collapsed.
+    /// </para>
+    /// <para>
+    ///   Handles <c>int</c>, <c>long</c>, <c>double</c>, and <c>float</c>.
+    ///   Null input is treated as 0 (binding not yet resolved).
+    /// </para>
+    /// </summary>
+    [ValueConversion(typeof(int), typeof(Visibility))]
+    public sealed class NumericToVisibilityConverter : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            if (value is int count)
+            // FIX: only handled int. Added long/double/float.
+            // FIX: null was falling through to Collapsed; treat it as 0 so a
+            //      binding that hasn't resolved yet doesn't flash the wrong state.
+            double count = value switch
             {
-                // إذا كنا نريد إظهار الـ Empty State عندما تكون القائمة فارغة تماماً
-                if (parameter is string paramStr && paramStr.Equals("Empty", StringComparison.OrdinalIgnoreCase))
-                {
-                    return count == 0 ? Visibility.Visible : Visibility.Collapsed;
-                }
+                int i => i,
+                long l => l,
+                double d => d,
+                float f => f,
+                null => 0,
+                _ => -1   // sentinel: unrecognised type
+            };
 
-                // الحالة الافتراضية: إذا كان أكبر من 0 يظهر، وإذا كان 0 يختفي
-                return count > 0 ? Visibility.Visible : Visibility.Collapsed;
-            }
+            if (count < 0) return DependencyProperty.UnsetValue;
 
-            return Visibility.Collapsed;
+            bool emptyMode = parameter is string s &&
+                             s.Equals("Empty", StringComparison.OrdinalIgnoreCase);
+
+            return emptyMode
+                ? (count == 0 ? Visibility.Visible : Visibility.Collapsed)
+                : (count > 0 ? Visibility.Visible : Visibility.Collapsed);
         }
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            throw new NotImplementedException();
-        }
-
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => Binding.DoNothing;
     }
 }

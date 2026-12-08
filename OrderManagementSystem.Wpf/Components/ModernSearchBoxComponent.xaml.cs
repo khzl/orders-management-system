@@ -1,4 +1,5 @@
-﻿using System;
+﻿using OrderManagementSystem.Wpf.Commands;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Windows;
@@ -18,34 +19,61 @@ namespace OrderManagementSystem.Wpf.Components
     /// </summary>
     public partial class ModernSearchBoxComponent : UserControl
     {
-        public ModernSearchBoxComponent()
-        {
-            InitializeComponent();
-        }
-
-        // Dependency Property للـ Text المربوط بالـ ViewModel
+        // ---------- Dependency Properties ----------------------------
+        
         public static readonly DependencyProperty SearchTextProperty =
-            DependencyProperty.Register(nameof(SearchText), typeof(string), 
+            DependencyProperty.Register(
+                nameof(SearchText), 
+                typeof(string),
                 typeof(ModernSearchBoxComponent),
-                new FrameworkPropertyMetadata(string.Empty, 
-                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+                new FrameworkPropertyMetadata(
+                    defaultValue: string.Empty,
+                    flags: FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
+        
+        public static readonly DependencyProperty PlaceholderProperty =
+            DependencyProperty.Register(
+                nameof(Placeholder), 
+                typeof(string),
+                typeof(ModernSearchBoxComponent),
+                new PropertyMetadata("Type to search..."));
+
+
+        public static readonly DependencyProperty SearchCommandProperty =
+            DependencyProperty.Register(
+                nameof(SearchCommand), 
+                typeof(ICommand),
+                typeof(ModernSearchBoxComponent),
+                new PropertyMetadata(null));
+
+        // ---------- CLR wrappers ------------------
         public string SearchText
         {
             get => (string)GetValue(SearchTextProperty);
             set => SetValue(SearchTextProperty, value);
         }
 
-        // Dependency Property لنص التلميح (Placeholder/Tag)
-        public static readonly DependencyProperty PlaceholderProperty =
-            DependencyProperty.Register(nameof(Placeholder), typeof(string), 
-                typeof(ModernSearchBoxComponent),
-                new PropertyMetadata("Type to search..."));
-
         public string Placeholder
         {
             get => (string)GetValue(PlaceholderProperty);
             set => SetValue(PlaceholderProperty, value);
+        }
+
+        public ICommand? SearchCommand
+        {
+            get => (ICommand?)GetValue(SearchCommandProperty);
+            set => SetValue(SearchCommandProperty, value);
+        }
+
+        // ------------ Internal Commands -------------
+        public ICommand ClearCommand { get; } // ReadOnly
+
+        // ------- Constructor ---------------
+        public ModernSearchBoxComponent()
+        {
+            ClearCommand = new RelayCommand(_ => SearchText = string.Empty);
+
+            InitializeComponent();
         }
 
     }

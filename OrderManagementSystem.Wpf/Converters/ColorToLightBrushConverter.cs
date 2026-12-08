@@ -7,27 +7,66 @@ using System.Windows.Media;
 
 namespace OrderManagementSystem.Wpf.Converters
 {
-    public class ColorToLightBrushConverter : IValueConverter
+    /// <summary>
+    /// Produces a semi-transparent (tinted) version of an input brush or color.
+    /// Useful for hover backgrounds, badge fills, and card accents.
+    ///
+    /// Input:  <see cref="SolidColorBrush"/> or <see cref="Color"/>
+    /// Output: a new frozen <see cref="SolidColorBrush"/> at reduced opacity.
+    ///
+    /// Alpha defaults to 40 (≈16% opacity).
+    /// Override per binding: ConverterParameter="80"
+    ///
+    /// Registration (App.xaml):
+    ///   &lt;converters:ColorToLightBrushConverter x:Key="ColorToLightBrushConverter"/&gt;
+    ///
+    /// XAML usage example:
+    ///   Background="{Binding TrendBrush,
+    ///       Converter={StaticResource ColorToLightBrushConverter}}"
+    ///   Background="{Binding TrendBrush,
+    ///       Converter={StaticResource ColorToLightBrushConverter},
+    ///       ConverterParameter=60}"
+    /// </summary>
+    [ValueConversion(typeof(SolidColorBrush), typeof(SolidColorBrush))]
+    public sealed class ColorToLightBrushConverter : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        private const byte DefaultAlpha = 40;
+
+        public object Convert(
+            object? value,
+            Type targetType,
+            object? parameter,
+            CultureInfo culture)
         {
+            // Accept both SolidColorBrush and Color as input
+            Color baseColor;
+
             if (value is SolidColorBrush brush)
-            {
-                Color originalColor = brush.Color;
+                baseColor = brush.Color;
+            else if (value is Color color)
+                baseColor = color;
+            else
+                return Brushes.Transparent;
 
-                // نقوم بإنشاء لون جديد بنفس الدرجة ولكن بشفافية منخفضة (مثلاً 40 من 255)
-                // يمكنك تغيير الرقم 40 لزيادة أو تقليل درجة الفاتح
-                Color lightColor = Color.FromArgb(40, originalColor.R, originalColor.G, originalColor.B);
+            // ConverterParameter overrides the default alpha (0–255)
+            byte alpha = DefaultAlpha;
+            if (parameter is string s && byte.TryParse(s, out byte parsed))
+                alpha = parsed;
 
-                return new SolidColorBrush(lightColor);
-            }
+            var tint = new SolidColorBrush(
+                Color.FromArgb(alpha, baseColor.R, baseColor.G, baseColor.B));
 
-            return Brushes.Transparent;
+            // Freeze: immutable brush — cross-thread safe, skipped by
+            // the UI thread's change-tracking system, lower memory overhead.
+            tint.Freeze();
+            return tint;
         }
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            throw new NotImplementedException();
-        }
+        // One-way only — no write-back needed.
+        public object ConvertBack(
+            object? value,
+            Type targetType,
+            object? parameter,
+            CultureInfo culture) => Binding.DoNothing;
     }
 }

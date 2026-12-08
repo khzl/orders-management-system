@@ -14,7 +14,7 @@ namespace OrderManagementSystem.Wpf.ViewModels
     public class DashboardViewModel : BaseViewModel
     {
         // ------------ Dependencies --------------
-        private readonly IOrderService _orderService;
+        //private readonly IOrderService _orderService;
         private readonly ICustomerService _customerService;
         private readonly INavigationService _navigationService;
 
@@ -142,11 +142,11 @@ namespace OrderManagementSystem.Wpf.ViewModels
 
         // ------------ Constructor -----------------
         public DashboardViewModel(
-            IOrderService orderService,
+            //IOrderService orderService,
             ICustomerService customerService,
             INavigationService navigationService)
         {
-            _orderService = orderService;
+            //_orderService = orderService;
             _customerService = customerService;
             _navigationService = navigationService;
 
@@ -249,13 +249,20 @@ namespace OrderManagementSystem.Wpf.ViewModels
                     TotalAmount = 200.00m, 
                     Status = "Pending" 
                 },
+                new md_RecentOrderRow
+                {
+                    OrderId = "ORD16948",
+                    CustomerName = "Khazaal Emad",
+                    OrderDate = DateTime.Now.AddDays(-5),
+                    TotalAmount = 200.00m,
+                    Status = "Completed"
+                },
             };
 
             RecentOrders.Clear();
             foreach (var row in rows)
                 RecentOrders.Add(row);
         }
-
 
     }
 }
